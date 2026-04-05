@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="有趣的自然科學知識互動問答遊戲，適合國小學童學習">
+    <title>🌿 自然知識大冒險 - 互動學習遊戲</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "微軟正黑體", sans-serif;
+            background: linear-gradient(135deg, #d4f1d4 0%, #b3e5e5 50%, #c4e0f9 100%);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .question-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #7c3aed;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #3b82f6 100%);
+            transition: width 0.5s ease;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .icon-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 3rem;
+        }
+
+        .story-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+            border: 2px solid #fbbf24;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .story-text {
+            font-size: 1.125rem;
+            line-height: 1.75;
+            color: #374151;
+        }
+
+        .question-title {
+            font-size: 1.875rem;
+            font-weight: bold;
+            color: #1f2937;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-button {
+            width: 100%;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            border: 2px solid;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-align: left;
+        }
+
+        .option-button:not(:disabled):hover {
+            transform: scale(1.02);
+        }
+
+        .option-default {
+            background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+            border-color: #93c5fd;
+            color: #1f2937;
+        }
+
+        .option-default:hover {
+            background: linear-gradient(135deg, #dbeafe 0%, #c7d2fe 100%);
+        }
+
+        .option-correct {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            border-color: #059669;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .option-wrong {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            border-color: #dc2626;
+            color: white;
+        }
+
+        .option-disabled {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .option-letter {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            border-radius: 2rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            padding: 2.5rem;
+            color: white;
+            animation: slideUp 0.5s ease;
+        }
+
+        .result-card.wrong {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-explanation {
+            font-size: 1.25rem;
+            line-height: 1.75;
+            background: rgba(255,255,255,0.2);
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .next-button {
+            background: white;
+            color: #1f2937;
+            padding: 1rem 2rem;
+            border-radius: 999px;
+            border: none;
+            font-size: 1.25rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+
+        .next-button:hover {
+            background: #f3f4f6;
+            transform: scale(1.05);
+        }
+
+        .complete-card {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            padding: 3rem;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .trophy {
+            font-size: 6rem;
+            margin-bottom: 1.5rem;
+            animation: bounce 1s infinite;
+        }
+
+        .complete-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+        }
+
+        .score-bar {
+            width: 100%;
+            height: 1rem;
+            background: #e5e7eb;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #3b82f6 100%);
+            transition: width 1s ease;
+        }
+
+        .score-message {
+            font-size: 1.5rem;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
+
+        .restart-button {
+            background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+            color: white;
+            padding: 1.25rem 2.5rem;
+            border-radius: 999px;
+            border: none;
+            font-size: 1.25rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(16,185,129,0.3);
+        }
+
+        .restart-button:hover {
+            background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+            transform: scale(1.05);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0.5rem;
+            }
+
+            .header-card {
+                padding: 1rem;
+            }
+
+            .main-card {
+                padding: 1.5rem;
+            }
+
+            .question-number,
+            .score {
+                font-size: 1.125rem;
+            }
+
+            .question-title {
+                font-size: 1.5rem;
+            }
+
+            .story-text {
+                font-size: 1rem;
+            }
+
+            .option-button {
+                padding: 1rem;
+                font-size: 1rem;
+            }
+
+            .complete-card {
+                padding: 2rem;
+            }
+
+            .final-score {
+                font-size: 3rem;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // 題目資料庫 - 15題
+        const allQuestions = [
+            {
+                icon: "🐸",
+                story: "小華在後院發現一隻青蛙，牠的皮膚摸起來濕濕滑滑的...",
+                question: "青蛙屬於哪一類動物？",
+                options: [
+                    { text: "兩生類", correct: true },
+                    { text: "爬蟲類", correct: false },
+                    { text: "哺乳類", correct: false },
+                    { text: "魚類", correct: false }
+                ],
+                explanation: "答對了！青蛙是兩生類動物，牠們小時候住在水裡（蝌蚪），長大後可以在陸地生活，皮膚需要保持濕潤喔！"
+            },
+            {
+                icon: "🌳",
+                story: "春天來了，校園裡的樹木冒出了新芽，小鳥也開始在樹上築巢...",
+                question: "樹木的哪個部分負責運送水分和養分？",
+                options: [
+                    { text: "樹葉製造養分，根部吸收水分", correct: false },
+                    { text: "維管束（木質部和韌皮部）", correct: true },
+                    { text: "只有樹皮", correct: false },
+                    { text: "只有樹根", correct: false }
+                ],
+                explanation: "太棒了！維管束就像樹木的血管，木質部把根吸收的水分往上送，韌皮部把葉子製造的養分往下送，讓整棵樹都能得到營養！"
+            },
+            {
+                icon: "🦅",
+                story: "小美看到天空中有一群候鳥排成V字形飛過，牠們正在遷徙...",
+                question: "候鳥為什麼要遷徙？",
+                options: [
+                    { text: "去旅行玩耍", correct: false },
+                    { text: "尋找溫暖的地方和充足的食物", correct: true },
+                    { text: "逃避天敵", correct: false },
+                    { text: "跟其他鳥類比賽", correct: false }
+                ],
+                explanation: "你真聰明！候鳥會隨著季節變化遷徙，冬天飛到溫暖的南方，那裡有充足的食物和適合的氣候，春天再飛回來繁殖！"
+            },
+            {
+                icon: "☁️",
+                story: "雨天過後，地上出現了許多小水窪，太陽出來後水窪慢慢變小了...",
+                question: "水窪裡的水到哪裡去了？",
+                options: [
+                    { text: "被土壤全部吸收", correct: false },
+                    { text: "蒸發到空氣中變成水蒸氣", correct: true },
+                    { text: "被小動物喝掉了", correct: false },
+                    { text: "流到地底深處", correct: false }
+                ],
+                explanation: "沒錯！水受到太陽的熱能加熱後，會蒸發變成看不見的水蒸氣飄到空氣中，這就是水循環的一部分！"
+            },
+            {
+                icon: "🥬",
+                story: "奶奶的菜園裡種了很多蔬菜，有些葉子上出現了小洞...",
+                question: "菜葉上的小洞是誰造成的？",
+                options: [
+                    { text: "被雨水打出來的", correct: false },
+                    { text: "被昆蟲啃食的", correct: true },
+                    { text: "葉子自己裂開的", correct: false },
+                    { text: "被風吹破的", correct: false }
+                ],
+                explanation: "答對了！這些小洞通常是毛毛蟲或其他昆蟲啃食造成的，牠們也需要吃植物來生長。這是自然界食物鏈的一部分喔！"
+            },
+            {
+                icon: "🐞",
+                story: "小明在花園裡看到一隻瓢蟲，牠身上有黑色的斑點，看起來很可愛...",
+                question: "瓢蟲對農作物有什麼幫助？",
+                options: [
+                    { text: "幫助花朵傳播花粉", correct: false },
+                    { text: "吃掉害蟲蚜蟲", correct: true },
+                    { text: "幫助植物澆水", correct: false },
+                    { text: "讓植物長得更快", correct: false }
+                ],
+                explanation: "太厲害了！瓢蟲是益蟲，牠們最喜歡吃蚜蟲這種害蟲，可以保護植物不被蚜蟲破壞，所以農夫很喜歡瓢蟲！"
+            },
+            {
+                icon: "🌀",
+                story: "颱風來臨前，天空變得灰濛濛的，風也越來越大...",
+                question: "颱風天時，我們應該做什麼？",
+                options: [
+                    { text: "到海邊看大浪", correct: false },
+                    { text: "待在室內，關好門窗", correct: true },
+                    { text: "在外面放風箏", correct: false },
+                    { text: "去爬山探險", correct: false }
+                ],
+                explanation: "你很懂得保護自己！颱風天風雨很大很危險，要待在安全的室內，關好門窗，避免外出，等颱風離開後再出門活動！"
+            },
+            {
+                icon: "🌿",
+                story: "森林裡有各種不同的植物，有高大的樹木，也有低矮的草本植物...",
+                question: "植物進行光合作用需要哪些條件？",
+                options: [
+                    { text: "只需要陽光", correct: false },
+                    { text: "陽光、水和二氧化碳", correct: true },
+                    { text: "只需要水", correct: false },
+                    { text: "陽光和泥土", correct: false }
+                ],
+                explanation: "完全正確！植物需要陽光提供能量，用水和空氣中的二氧化碳製造養分（葡萄糖），同時釋放氧氣讓我們呼吸！"
+            },
+            {
+                icon: "🦋",
+                story: "花園裡飛來一隻美麗的蝴蝶，牠正在花朵上吸食花蜜...",
+                question: "蝴蝶的生命週期順序是什麼？",
+                options: [
+                    { text: "卵→幼蟲→蛹→成蟲", correct: true },
+                    { text: "卵→蛹→幼蟲→成蟲", correct: false },
+                    { text: "幼蟲→卵→蛹→成蟲", correct: false },
+                    { text: "卵→成蟲→蛹→幼蟲", correct: false }
+                ],
+                explanation: "太棒了！蝴蝶是完全變態的昆蟲，會經歷卵、幼蟲（毛毛蟲）、蛹、成蟲四個階段，每個階段外觀都不一樣喔！"
+            },
+            {
+                icon: "🌙",
+                story: "晚上抬頭看天空，月亮的形狀好像每天都不一樣...",
+                question: "為什麼月亮會有圓缺變化？",
+                options: [
+                    { text: "月亮被雲遮住了", correct: false },
+                    { text: "太陽照射月亮的角度不同", correct: true },
+                    { text: "月亮自己會變大變小", correct: false },
+                    { text: "地球的影子擋住月亮", correct: false }
+                ],
+                explanation: "答對了！月亮本身不會發光，是反射太陽光。當太陽、地球、月亮的相對位置改變時，我們看到月亮被照亮的部分就不同，形成月相變化！"
+            },
+            {
+                icon: "🌻",
+                story: "向日葵總是面向太陽，好像在跟太陽問好一樣...",
+                question: "向日葵為什麼會跟著太陽轉？",
+                options: [
+                    { text: "向日葵喜歡看太陽", correct: false },
+                    { text: "莖部生長速度不同造成的", correct: true },
+                    { text: "風吹動向日葵轉動", correct: false },
+                    { text: "向日葵有眼睛可以看到太陽", correct: false }
+                ],
+                explanation: "很棒！向日葵的莖部背光那一側生長較快，向光那一側較慢，這種生長速度的差異就讓向日葵會跟著太陽方向轉動，這叫做「向光性」！"
+            },
+            {
+                icon: "🐜",
+                story: "小朋友在地上發現一群螞蟻正在搬運食物，牠們排成一條長長的隊伍...",
+                question: "螞蟻是怎麼找到回家的路的？",
+                options: [
+                    { text: "螞蟻有很好的記憶力", correct: false },
+                    { text: "釋放費洛蒙留下氣味記號", correct: true },
+                    { text: "跟著其他螞蟻走", correct: false },
+                    { text: "看太陽的位置", correct: false }
+                ],
+                explanation: "聰明！螞蟻會釋放一種叫「費洛蒙」的化學物質，在地上留下氣味記號。其他螞蟻聞到這個氣味就知道該怎麼走，這就是螞蟻的「化學通訊」！"
+            },
+            {
+                icon: "🌈",
+                story: "下過雨後，天空出現了一道美麗的七彩彩虹...",
+                question: "彩虹的七種顏色順序是什麼？（從外到內）",
+                options: [
+                    { text: "紅橙黃綠藍靛紫", correct: true },
+                    { text: "紫靛藍綠黃橙紅", correct: false },
+                    { text: "紅黃藍綠橙紫靛", correct: false },
+                    { text: "藍綠紅黃紫橙靛", correct: false }
+                ],
+                explanation: "完全正確！彩虹從外到內的顏色是：紅、橙、黃、綠、藍、靛、紫。陽光通過水滴折射和反射後，不同波長的光分開，就形成了美麗的彩虹！"
+            },
+            {
+                icon: "🦎",
+                story: "壁虎在牆上爬來爬去，即使在光滑的玻璃上也不會掉下來...",
+                question: "壁虎為什麼能在牆上行走？",
+                options: [
+                    { text: "腳上有吸盤", correct: false },
+                    { text: "腳掌有細微絨毛產生吸附力", correct: true },
+                    { text: "分泌黏液黏在牆上", correct: false },
+                    { text: "用爪子抓住牆面", correct: false }
+                ],
+                explanation: "太厲害了！壁虎的腳掌有數百萬根極細的絨毛，這些絨毛能和牆面產生很強的凡得瓦力（分子間作用力），讓壁虎可以在垂直的牆面上行走！"
+            },
+            {
+                icon: "🍂",
+                story: "秋天到了，樹葉從綠色變成了金黃色、橘紅色，真漂亮...",
+                question: "為什麼秋天樹葉會變色？",
+                options: [
+                    { text: "樹木生病了", correct: false },
+                    { text: "葉綠素減少，其他色素顯現", correct: true },
+                    { text: "被太陽曬變色了", correct: false },
+                    { text: "樹葉準備掉落所以變色", correct: false }
+                ],
+                explanation: "答對了！秋天氣溫降低，樹葉裡的葉綠素（綠色）逐漸分解，原本被掩蓋的胡蘿蔔素（黃橙色）和花青素（紅色）就顯現出來，形成美麗的秋天景色！"
+            }
+        ];
+
+        class QuizGame {
+            constructor() {
+                this.currentQuestion = 0;
+                this.score = 0;
+                this.selectedAnswer = null;
+                this.showResult = false;
+                this.gameComplete = false;
+                this.questions = this.shuffleArray([...allQuestions]);
+                this.render();
+            }
+
+            shuffleArray(array) {
+                const newArray = [...array];
+                for (let i = newArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+                }
+                return newArray;
+            }
+
+            selectAnswer(index) {
+                if (this.selectedAnswer !== null) return;
+                
+                this.selectedAnswer = index;
+                if (this.questions[this.currentQuestion].options[index].correct) {
+                    this.score++;
+                }
+                this.showResult = true;
+                this.render();
+            }
+
+            nextQuestion() {
+                if (this.currentQuestion < this.questions.length - 1) {
+                    this.currentQuestion++;
+                    this.selectedAnswer = null;
+                    this.showResult = false;
+                    this.render();
+                } else {
+                    this.gameComplete = true;
+                    this.render();
+                }
+            }
+
+            restart() {
+                location.reload();
+            }
+
+            getOptionClass(option, index) {
+                if (this.selectedAnswer === null) {
+                    return 'option-default';
+                }
+                
+                if (this.selectedAnswer === index) {
+                    return option.correct ? 'option-correct' : 'option-wrong';
+                }
+                
+                if (option.correct) {
+                    return 'option-correct';
+                }
+                
+                return 'option-disabled';
+            }
+
+            render() {
+                const app = document.getElementById('app');
+                
+                if (this.gameComplete) {
+                    app.innerHTML = this.renderComplete();
+                } else {
+                    app.innerHTML = this.renderGame();
+                }
+                
+                this.attachEventListeners();
+            }
+
+            renderComplete() {
+                const percentage = (this.score / this.questions.length) * 100;
+                let message = '';
+                
+                if (percentage === 100) {
+                    message = '🌟 完美滿分！你是自然科學小達人！';
+                } else if (percentage >= 80) {
+                    message = '🎉 太優秀了！你對自然很了解！';
+                } else if (percentage >= 60) {
+                    message = '👍 不錯喔！繼續學習會更棒！';
+                } else {
+                    message = '💪 加油！多認識自然會很有趣喔！';
+                }
+
+                return `
+                    <div class="container">
+                        <div class="complete-card">
+                            <div class="trophy">🏆</div>
+                            <h2 class="complete-title">太棒了！完成挑戰！</h2>
+                            <div class="final-score">${this.score} / ${this.questions.length}</div>
+                            <div class="score-bar">
+                                <div class="score-bar-fill" style="width: ${percentage}%"></div>
+                            </div>
+                            <p class="score-message">${message}</p>
+                            <button class="restart-button" onclick="game.restart()">
+                                🔄 再挑戰一次
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderGame() {
+                const q = this.questions[this.currentQuestion];
+                const progress = ((this.currentQuestion + 1) / this.questions.length) * 100;
+
+                return `
+                    <div class="container">
+                        <div class="header-card">
+                            <div class="header-content">
+                                <div class="question-number">
+                                    ✨ 第 ${this.currentQuestion + 1} 題 / ${this.questions.length}
+                                </div>
+                                <div class="score">
+                                    🏆 ${this.score} 分
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="main-card">
+                            <div class="icon-container">${q.icon}</div>
+                            
+                            <div class="story-box">
+                                <p class="story-text">📖 ${q.story}</p>
+                            </div>
+                            
+                            <h2 class="question-title">${q.question}</h2>
+
+                            <div class="options-container">
+                                ${q.options.map((option, index) => `
+                                    <button 
+                                        class="option-button ${this.getOptionClass(option, index)}"
+                                        onclick="game.selectAnswer(${index})"
+                                        ${this.selectedAnswer !== null ? 'disabled' : ''}
+                                    >
+                                        <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+                                        <span>${option.text}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        ${this.showResult ? this.renderResult() : ''}
+                    </div>
+                `;
+            }
+
+            renderResult() {
+                const q = this.questions[this.currentQuestion];
+                const isCorrect = q.options[this.selectedAnswer].correct;
+                const title = isCorrect ? '✨ 答對了！太棒了！' : '💡 讓我們一起學習...';
+                const cardClass = isCorrect ? '' : 'wrong';
+
+                return `
+                    <div class="result-card ${cardClass}">
+                        <h3 class="result-title">${title}</h3>
+                        <p class="result-explanation">${q.explanation}</p>
+                        <button class="next-button" onclick="game.nextQuestion()">
+                            ${this.currentQuestion < this.questions.length - 1 ? '下一題' : '看成績'} →
+                        </button>
+                    </div>
+                `;
+            }
+
+            attachEventListeners() {
+                // 事件監聽器已通過 onclick 屬性綁定
+            }
+        }
+
+        // 初始化遊戲
+        let game;
+        window.onload = () => {
+            game = new QuizGame();
+        };
+    </script>
+</body>
+</html>
